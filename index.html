@@ -85,8 +85,17 @@
             min-height: 0;
         }
 
-        .cell:hover {
-            background: rgba(255, 255, 255, 0.15);
+        @media (hover: hover) and (pointer: fine) {
+            .cell:hover {
+                background: rgba(255, 255, 255, 0.15);
+                transform: translateY(-8px) translateZ(20px) scale(1.05);
+                box-shadow: 
+                    0 12px 24px rgba(0, 0, 0, 0.4),
+                    inset 0 0 15px rgba(255, 255, 255, 0.2);
+            }
+        }
+
+        .cell:active {
             transform: translateY(-8px) translateZ(20px) scale(1.05);
             box-shadow: 
                 0 12px 24px rgba(0, 0, 0, 0.4),
