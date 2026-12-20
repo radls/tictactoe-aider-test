@@ -371,23 +371,34 @@ function markSVG(p){
   if(p==='X') return '<svg class="mark x" viewBox="0 0 100 100" aria-hidden="true"><path d="M24 24 L76 76"/><path d="M76 24 L24 76"/></svg>';
   return '<svg class="mark o" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="34"/></svg>';
 }
-function render(){
-  boardEl.innerHTML='';
-  board.forEach((val,i)=>{
+function initBoard(){
+  for(let i=0;i<9;i++){
     const b=document.createElement('button');
     b.type='button'; b.className='cell'; b.dataset.index=i;
-    if(i===cursor) b.classList.add('cursor');
-    if(winningLine && winningLine.includes(i)) b.classList.add('win-cell');
-    if(infinity && val && queues[val] && queues[val][0]===i) b.classList.add('ghost');
-    if(val) b.innerHTML=markSVG(val);
+    b.dataset.mark='';
+    b.addEventListener('click',()=>playCell(i));
+    b.addEventListener('mouseenter',()=>{ if(!board[i]&&!gameOver&&!thinking) sfx.hover(); });
+    b.addEventListener('focus',()=>{ cursor=i; $$('.cell').forEach((c,j)=>c.classList.toggle('cursor',j===i)); });
+    boardEl.appendChild(b);
+  }
+}
+function render(){
+  if(!boardEl.querySelector('.cell')) initBoard();
+  board.forEach((val,i)=>{
+    const b=boardEl.children[i];
+    const renderedMark=b.dataset.mark||'';
+    const nextMark=val||'';
+    if(nextMark!==renderedMark){
+      b.innerHTML=nextMark?markSVG(nextMark):'';
+      b.dataset.mark=nextMark;
+    }
+    b.classList.toggle('cursor', i===cursor);
+    b.classList.toggle('win-cell', !!(winningLine && winningLine.includes(i)));
+    b.classList.toggle('ghost', !!(infinity && val && queues[val] && queues[val][0]===i));
     const label = val ? ('Cell '+(i+1)+': '+val+(infinity&&queues[val]&&queues[val][0]===i?'. Oldest mark, will fade next':'')) : ('Cell '+(i+1)+', empty');
     b.setAttribute('aria-label',label);
     b.setAttribute('aria-disabled', (!val && !gameOver && !thinking)?'false':'true');
     b.disabled = !!val || gameOver || thinking;
-    b.addEventListener('click',()=>playCell(i));
-    b.addEventListener('mouseenter',()=>{ if(!val&&!gameOver&&!thinking) sfx.hover(); });
-    b.addEventListener('focus',()=>{ cursor=i; $$('.cell').forEach((c,j)=>c.classList.toggle('cursor',j===i)); });
-    boardEl.appendChild(b);
   });
   updateStatus();
   renderScores();
